@@ -30,7 +30,7 @@ Pre-development. This repo currently contains the MVP design brief/prototype onl
 
 ## Design brief
 
-`design/BayServis.dc.html` is an interactive HTML prototype covering the flows above (open it in a browser; it has a screen switcher in the top-right corner). `design/support.js` is a required runtime dependency for the prototype. `design/thumbnail.png` is a preview image.
+`design/BayServis.dc.html` is the current interactive HTML prototype covering the flows above (open it in a browser; it has a screen switcher in the top-right corner). `design/BayServis-v1.dc.html` is the previous iteration, kept for reference. `design/support.js` is a required runtime dependency for the prototype. `design/thumbnail.png` is a preview image.
 
 Treat this as **visual and flow direction**, not a locked spec — improve weak spacing, contrast, mobile responsiveness, and UX gaps the same way you would for any real product build.
 
