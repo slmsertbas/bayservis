@@ -9,11 +9,11 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "check": "tsc --noEmit -p tsconfig.json",
-    "dev": "node --env-file-if-exists=.env --import tsx --watch src/server.ts",
+    "dev": "tsx watch src/server.ts",
     "start": "node dist/server.js",
-    "migrate": "node --env-file-if-exists=.env --import tsx src/commands/migrate.ts",
+    "migrate": "tsx src/commands/migrate.ts",
     "migrate:compiled": "node dist/commands/migrate.js",
-    "bootstrap": "node --env-file-if-exists=.env --import tsx src/commands/bootstrap.ts",
+    "bootstrap": "tsx src/commands/bootstrap.ts",
     "bootstrap:compiled": "node dist/commands/bootstrap.js",
     "test": "tsx --test tests/*.test.ts"
   },

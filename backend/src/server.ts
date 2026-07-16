@@ -1,7 +1,9 @@
 import { createApp } from "./app.js";
+import { loadEnvironmentFile } from "./config/load-env.js";
 import { loadConfig } from "./config/env.js";
 import { createDatabase } from "./db/pool.js";
 
+loadEnvironmentFile();
 const config = loadConfig();
 const database = createDatabase(config);
 const app = await createApp(config, database);

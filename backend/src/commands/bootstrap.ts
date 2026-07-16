@@ -1,5 +1,6 @@
 import { parseArgs } from "node:util";
 import { randomUUID } from "node:crypto";
+import { loadEnvironmentFile } from "../config/load-env.js";
 import { loadConfig } from "../config/env.js";
 import { createDatabase, queryOne, withTransaction } from "../db/pool.js";
 
@@ -17,6 +18,7 @@ if (!values["shop-name"] || !values["owner-sub"] || !values["owner-name"]) {
   throw new Error("Usage: npm run bootstrap -- --shop-name <name> --owner-sub <oidc-sub> --owner-name <name> [--owner-email <email>]");
 }
 
+loadEnvironmentFile();
 const config = loadConfig();
 const database = createDatabase(config);
 
