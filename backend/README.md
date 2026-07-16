@@ -87,7 +87,7 @@ Before the first service start, run the compiled migration command as a one-off 
 node dist/commands/migrate.js
 ```
 
-Then run bootstrap once. Do not expose PostgreSQL publicly and do not add its connection string to frontend or Vercel variables.
+Then run bootstrap. Repeating it with the same shop name and owner subject returns the existing owner membership instead of creating a duplicate tenant. Do not expose PostgreSQL publicly and do not add its connection string to frontend or Vercel variables.
 
 ## API boundaries
 

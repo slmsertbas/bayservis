@@ -24,6 +24,7 @@ const database = createDatabase(config);
 
 try {
   const result = await withTransaction(database, async (client) => {
+    await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [`bootstrap:${values["owner-sub"]}:${values["shop-name"]}`]);
     const existingUser = await queryOne<{ id: string }>(client, "SELECT id FROM app_users WHERE external_subject = $1 FOR UPDATE", [values["owner-sub"]]);
     const userId = existingUser?.id ?? randomUUID();
     if (existingUser) {
@@ -38,12 +39,26 @@ try {
       );
     }
 
+    const existingOwnership = await queryOne<{ shop_id: string; membership_id: string }>(
+      client,
+      `SELECT shops.id AS shop_id, memberships.id AS membership_id
+       FROM shops
+       INNER JOIN shop_memberships AS memberships ON memberships.shop_id = shops.id
+       WHERE shops.name = $1 AND memberships.user_id = $2 AND memberships.role = 'owner'
+       LIMIT 1
+       FOR UPDATE OF shops, memberships`,
+      [values["shop-name"], userId],
+    );
+    if (existingOwnership) {
+      return { shopId: existingOwnership.shop_id, membershipId: existingOwnership.membership_id, userId, reused: true };
+    }
+
     const shopId = randomUUID();
     const membershipId = randomUUID();
     await client.query("INSERT INTO shops (id, name) VALUES ($1, $2)", [shopId, values["shop-name"]]);
     await client.query("INSERT INTO shop_counters (shop_id) VALUES ($1)", [shopId]);
     await client.query("INSERT INTO shop_memberships (id, shop_id, user_id, role) VALUES ($1, $2, $3, 'owner')", [membershipId, shopId, userId]);
-    return { shopId, membershipId, userId };
+    return { shopId, membershipId, userId, reused: false };
   });
 
   console.log(JSON.stringify(result));
