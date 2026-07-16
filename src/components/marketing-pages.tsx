@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, Check, CircleCheck, FileText, ReceiptText, ShieldCheck, Wrench } from "lucide-react";
+import { ArrowRight, Check, CircleCheck, ReceiptText, ShieldCheck, Wrench } from "lucide-react";
 import { BayServisLogo } from "@/components/brand";
 import { StatusBadge, UnavailableButton } from "@/components/ui";
 import { formatMoney } from "@/lib/formatters";
@@ -48,18 +48,19 @@ export function LandingPage() {
       <MarketingHeader />
       <section className="landing-hero">
         <div className="landing-hero__copy">
-          <p className="eyebrow">Oto servis yönetimi</p>
           <h1>Oto servisinizi randevudan tahsilata tek yerden yönetin.</h1>
           <p>İş emri, teklif, müşteri onayı ve fatura aynı akışta ilerler. Ekibiniz her aracın hangi aşamada olduğunu her an bilir.</p>
           <div className="button-row"><Link href="/onboarding" className="button button--primary">Başlayın <ArrowRight size={17} aria-hidden="true" /></Link><UnavailableButton message="Demo talebi alma bu MVP kapsamı dışında.">Demo isteyin</UnavailableButton></div>
         </div>
-        <div className="hero-work-order" aria-label="İş emri önizlemesi">
-          <div className="hero-work-order__top"><div><span className="eyebrow">İş Emri</span><strong>#1048</strong></div><StatusBadge status="Onay bekliyor" /></div>
-          <div className="hero-work-order__customer"><span className="avatar avatar--large">AD</span><div><strong>Ahmet Demir</strong><span>2018 Renault Megane · 34 BSV 248</span></div></div>
-          <div className="hero-work-order__items"><div><span>Ön fren balatası değişimi</span><b>{formatMoney(225000)}</b></div><div><span>Ön fren diski değişimi</span><b>{formatMoney(270000)}</b></div></div>
-          <div className="hero-work-order__total"><span>Toplam</span><strong>{formatMoney(594000)}</strong></div>
-          <div className="hero-work-order__notice"><CircleCheck size={16} aria-hidden="true" /> Müşteri onayı bekleniyor</div>
-        </div>
+        <section className="hero-product-preview" aria-label="İş emri önizlemesi">
+          <div className="hero-product-preview__rail" aria-hidden="true"><span className="hero-product-preview__mark" /><span /><span /><span /></div>
+          <div className="hero-work-order">
+            <div className="hero-work-order__top"><div><strong>İş Emri #1048</strong><span>Ahmet Demir · 2018 Renault Megane · 34 BSV 248</span></div><div><span>Toplam</span><b>{formatMoney(594000)}</b></div></div>
+            <div className="hero-work-order__items"><div><span><Check size={14} aria-hidden="true" />Ön fren balatası değişimi</span><b>{formatMoney(225000)}</b></div><div><span><Check size={14} aria-hidden="true" />Ön fren diski kontrolü</span><b>{formatMoney(270000)}</b></div><div className="is-muted"><span>○ Rot ayarı</span><b>{formatMoney(45000)}</b></div></div>
+            <div className="hero-work-order__notice"><CircleCheck size={16} aria-hidden="true" /> Müşteriye gönderildi - onay bekleniyor</div>
+          </div>
+          <StatusBadge status="Onay bekliyor" />
+        </section>
       </section>
 
       <section className="benefit-section" id="ozellikler">
@@ -98,7 +99,7 @@ export function PricingPage() {
       <MarketingHeader minimal />
       <section className="pricing-hero"><p className="eyebrow">Fiyatlandırma</p><h1>Tek plan. Gerekli her şey dahil.</h1><p>İş emrinden müşteri onayına, servis ekibiniz için ortak bir çalışma alanı.</p></section>
       <div className="billing-toggle" role="group" aria-label="Ödeme dönemi"><button type="button" className={!yearly ? "is-selected" : ""} aria-pressed={!yearly} onClick={() => setCycle("monthly")}>Aylık</button><button type="button" className={yearly ? "is-selected" : ""} aria-pressed={yearly} onClick={() => setCycle("yearly")}>Yıllık <small>2 ay avantajlı</small></button></div>
-      <section className="plan-card"><div className="plan-card__heading"><div><p className="eyebrow">BayServis Standart</p><h2>Servis operasyonunuz için tek plan.</h2></div><FileText size={26} aria-hidden="true" /></div><div className="plan-price"><strong>{formatMoney(price)}</strong><span>/ ay</span></div>{yearly && <p className="plan-saving">Yıllık {formatMoney(1490000)} olarak faturalandırılır. {formatMoney(298000)} tasarruf.</p>}<ul>{["Sınırsız iş emri", "Takvim ve randevu yönetimi", "Müşteri ve araç kayıtları", "Teklif ve müşteri onayı", "Fatura ve ödeme takibi", "Teknisyen kontrolü", "Sınırsız ekip üyesi", "E-posta ve SMS bildirimleri"].map((feature) => <li key={feature}><Check size={17} aria-hidden="true" />{feature}</li>)}</ul><Link href="/onboarding" className="button button--primary">Başlayın</Link><p className="plan-footnote">Kredi kartı gerekmez. İstediğiniz zaman iptal edebilirsiniz.</p></section>
+      <section className="plan-card"><div className="plan-card__summary"><p className="eyebrow">BayServis Standart</p><h2>Servis operasyonunuz için tek plan.</h2><div className="plan-price"><strong>{formatMoney(price)}</strong><span>/ ay</span></div>{yearly && <p className="plan-saving">Yıllık {formatMoney(1490000)} olarak faturalandırılır. {formatMoney(298000)} tasarruf.</p>}<Link href="/onboarding" className="button button--primary">Başlayın</Link><p className="plan-footnote">Kredi kartı gerekmez. İstediğiniz zaman iptal edebilirsiniz.</p></div><div className="plan-card__features"><p>Plana dahil olanlar</p><ul>{["Sınırsız iş emri", "Takvim ve randevu yönetimi", "Müşteri ve araç kayıtları", "Teklif ve müşteri onayı", "Fatura ve ödeme takibi", "Teknisyen kontrolü", "Sınırsız ekip üyesi", "E-posta ve SMS bildirimleri"].map((feature) => <li key={feature}><Check size={17} aria-hidden="true" />{feature}</li>)}</ul></div></section>
       <section className="faq-section faq-section--pricing"><div className="section-heading"><p className="eyebrow">Abonelik</p><h2>Sık sorulanlar.</h2></div><FaqList entries={pricingFaqs} /></section>
       <footer className="marketing-footer"><BayServisLogo href="/" subdued /><Link href="/">Ana sayfa</Link><Link href="/dashboard">Uygulamaya git</Link></footer>
     </main>

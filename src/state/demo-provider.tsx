@@ -294,6 +294,10 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
     setInspectionNote: (id, note) => dispatch({ type: "set-inspection-note", id, note }),
     setTechnicianNote: (note) => dispatch({ type: "set-technician-note", note }),
     completeInspection: () => {
+      if (state.operationalStatus === "Onay bekliyor") {
+        notify("Kontrol bulguları kaydedildi. Teklif müşteri onayı aşamasında.");
+        return;
+      }
       if (state.operationalStatus !== "Kontrol ediliyor" && state.operationalStatus !== "Araç kabul edildi") {
         notify("Kontrol zaten tamamlandı; iş emri mevcut aşamasında korunuyor.", "info");
         return;

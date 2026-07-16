@@ -1,0 +1,33 @@
+{
+  "name": "bayservis-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "check": "tsc --noEmit -p tsconfig.json",
+    "dev": "node --env-file-if-exists=.env --import tsx --watch src/server.ts",
+    "start": "node dist/server.js",
+    "migrate": "node --env-file-if-exists=.env --import tsx src/commands/migrate.ts",
+    "migrate:compiled": "node dist/commands/migrate.js",
+    "bootstrap": "node --env-file-if-exists=.env --import tsx src/commands/bootstrap.ts",
+    "bootstrap:compiled": "node dist/commands/bootstrap.js",
+    "test": "tsx --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@fastify/cors": "^11.3.0",
+    "fastify": "^5.10.0",
+    "jose": "^6.2.3",
+    "pg": "^8.22.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.1",
+    "@types/pg": "^8.20.0",
+    "tsx": "^4.23.1",
+    "typescript": "^5.9.3"
+  }
+}

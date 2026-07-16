@@ -1,15 +1,13 @@
 import { DEMO_CURRENCY, DEMO_LOCALE, DEMO_TIME_ZONE } from "@/lib/domain";
 
-const currencyFormatter = new Intl.NumberFormat(DEMO_LOCALE, {
-  style: "currency",
-  currency: DEMO_CURRENCY,
-  maximumFractionDigits: 0,
-});
-
 const numberFormatter = new Intl.NumberFormat(DEMO_LOCALE);
 
-export function formatMoney(minor: number) {
-  return currencyFormatter.format(minor / 100);
+export function formatMoney(minor: number, currency = DEMO_CURRENCY) {
+  return new Intl.NumberFormat(DEMO_LOCALE, {
+    style: "currency",
+    currency,
+    maximumFractionDigits: 0,
+  }).format(minor / 100);
 }
 
 export function formatNumber(value: number) {

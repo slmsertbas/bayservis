@@ -18,6 +18,7 @@ export function CustomersPage() {
   const [query, setQuery] = useState("");
   const { totals, paidMinor, notify } = useDemo();
   const visible = useMemo(() => customers.filter((customer) => {
+    if (customer.showInDirectory === false) return false;
     const vehicle = vehicles.find((item) => item.customerId === customer.id);
     return `${customer.name} ${customer.phone} ${vehicle?.plate ?? ""}`.toLocaleLowerCase("tr").includes(query.toLocaleLowerCase("tr"));
   }), [query]);

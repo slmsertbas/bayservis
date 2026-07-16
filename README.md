@@ -7,7 +7,14 @@ A SaaS platform for auto service shops (oto servis) to manage their entire workf
 
 ## Status
 
-Frontend MVP implemented with Next.js, TypeScript, Tailwind CSS, and typed in-memory demo data. It intentionally has no backend, authentication, persistence, API routes, or external integrations.
+The repository contains two independently deployable MVP services:
+
+- `./` - Next.js frontend using typed in-memory demo data for the approved interaction design.
+- `backend/` - Fastify and PostgreSQL operational API with tenant scoping, OIDC-ready staff authorization, migrations, approvals, invoicing, and payments.
+
+The frontend is not yet connected to the production API because its OIDC provider and deployed API origin must be configured first. It does not expose database credentials or bypass authorization with client-side checks.
+
+After the Coolify API receives a public HTTPS origin, set `BAYSERVIS_API_URL=https://<api-host>` in Vercel. This server-side frontend variable enables real opaque customer approval links at `/approval/<token>`; configure the API's `CORS_ORIGIN` to the frontend origin for the decision actions in that page.
 
 ## Development
 
@@ -21,6 +28,15 @@ Open `http://localhost:3000`. Quality checks:
 ```bash
 npm run lint
 npm run build
+```
+
+For the API, see [backend/README.md](backend/README.md). Its checks are:
+
+```bash
+cd backend
+npm run check
+npm run build
+npm test
 ```
 
 ## Implemented routes
@@ -62,3 +78,4 @@ Treat this as **visual and flow direction**, not application runtime. The implem
 - Tailwind CSS v4 for the base stylesheet pipeline, with focused product CSS
 - `next/font` Inter typography and Lucide icons
 - Typed in-memory fixtures plus a small React context for cross-route demo state
+- Fastify 5, PostgreSQL 16, and Zod for the deployable API

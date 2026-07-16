@@ -141,6 +141,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className={`app-shell ${collapsed ? "app-shell--collapsed" : ""}`}>
+      <a className="skip-link" href="#main-content">Ana içeriğe geç</a>
       <aside className="desktop-sidebar">
         <div className="desktop-sidebar__top">
           <BayServisLogo href="/dashboard" compact={collapsed} />
@@ -166,7 +167,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </form>
           <Button compact className="new-order-button" aria-label="Yeni iş emri oluştur" title="Yeni iş emri oluştur" onClick={() => notify("Yeni iş emri oluşturma bu MVP'de örnek akışla sınırlıdır.", "info")}><Plus size={17} aria-hidden="true" /><span>Yeni İş Emri</span></Button>
         </header>
-        <main className="app-main">{children}</main>
+        <main id="main-content" className="app-main">{children}</main>
       </div>
 
       {drawerOpen && (

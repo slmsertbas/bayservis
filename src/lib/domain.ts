@@ -25,6 +25,7 @@ export interface Customer {
   email?: string;
   openBalanceMinor: number;
   note?: string;
+  showInDirectory?: boolean;
 }
 
 export interface Vehicle {
@@ -95,7 +96,7 @@ export interface Appointment {
   plate: string;
   reason: string;
   technician: string;
-  status: "Planlandı" | "Kabul edildi" | "Bekliyor";
+  status: OperationalStatus;
 }
 
 export interface QuoteTotals {

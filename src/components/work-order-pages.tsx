@@ -103,12 +103,20 @@ export function WorkOrderDetailPage({ initialTab }: { initialTab?: string }) {
       <section className="work-order-summary surface-card"><div className="work-order-summary__main"><div><p className="eyebrow">İş emri</p><h1>#1048</h1></div><StatusBadge status={demo.operationalStatus} /></div><div className="work-order-summary__facts"><div><span className="avatar avatar--large">AD</span><p><strong>{customer.name}</strong><span>{vehicle.year} {vehicle.make} {vehicle.model} · {vehicle.plate}</span></p></div><dl><div><dt>Teknisyen</dt><dd>{technician.name}</dd></div><div><dt>Teslim hedefi</dt><dd>Bugün, 17:30</dd></div><div><dt>Tutar</dt><dd className="money">{formatMoney(demo.totals.totalMinor)}</dd></div></dl></div></section>
       <section className="next-step"><div><span className="feature-icon"><CircleAlert size={18} aria-hidden="true" /></span><div><strong>{nextStep.title}</strong><p>{nextStep.detail}</p></div></div>{nextStep.action}</section>
       <div className="tabs" role="tablist" aria-label="İş emri detayları" onKeyDown={handleTabKeyDown}>{detailTabs.map((item) => <button type="button" key={item.id} id={`work-order-tab-${item.id}`} className={tab === item.id ? "is-active" : ""} onClick={() => setTab(item.id)} role="tab" aria-selected={tab === item.id} aria-controls={`work-order-panel-${item.id}`} tabIndex={tab === item.id ? 0 : -1}>{item.label}</button>)}</div>
-      <div id={`work-order-panel-${tab}`} role="tabpanel" aria-labelledby={`work-order-tab-${tab}`}>
-        {tab === "genel" && <GeneralTab customerName={customer.name} vehicle={`${vehicle.year} ${vehicle.make} ${vehicle.model}`} plate={vehicle.plate} mileage={vehicle.mileageKm} />}
-        {tab === "kontrol" && <InspectionTab />}
-        {tab === "teklif" && <ProposalTab />}
-        {tab === "fatura" && <InvoiceTab />}
-        {tab === "gecmis" && <HistoryTab />}
+      <div id="work-order-panel-genel" role="tabpanel" aria-labelledby="work-order-tab-genel" hidden={tab !== "genel"}>
+        <GeneralTab customerName={customer.name} vehicle={`${vehicle.year} ${vehicle.make} ${vehicle.model}`} plate={vehicle.plate} mileage={vehicle.mileageKm} />
+      </div>
+      <div id="work-order-panel-kontrol" role="tabpanel" aria-labelledby="work-order-tab-kontrol" hidden={tab !== "kontrol"}>
+        <InspectionTab />
+      </div>
+      <div id="work-order-panel-teklif" role="tabpanel" aria-labelledby="work-order-tab-teklif" hidden={tab !== "teklif"}>
+        <ProposalTab />
+      </div>
+      <div id="work-order-panel-fatura" role="tabpanel" aria-labelledby="work-order-tab-fatura" hidden={tab !== "fatura"}>
+        <InvoiceTab />
+      </div>
+      <div id="work-order-panel-gecmis" role="tabpanel" aria-labelledby="work-order-tab-gecmis" hidden={tab !== "gecmis"}>
+        <HistoryTab />
       </div>
     </div>
   );
@@ -116,7 +124,7 @@ export function WorkOrderDetailPage({ initialTab }: { initialTab?: string }) {
 
 function GeneralTab({ customerName, vehicle, plate, mileage }: { customerName: string; vehicle: string; plate: string; mileage: number }) {
   const { approvalSubmitted, approvalOutcome, totals } = useDemo();
-  return <div className="detail-grid"><section className="surface-card detail-card"><h2>Müşteri ve araç</h2><Link href="/customers/ahmet-demir" className="customer-mini"><span className="avatar">AD</span><span><strong>{customerName}</strong><small>0532 418 62 90</small></span><ChevronRight size={17} aria-hidden="true" /></Link><dl className="key-value-list"><div><dt>Araç</dt><dd>{vehicle}</dd></div><div><dt>Plaka</dt><dd>{plate}</dd></div><div><dt>Kilometre</dt><dd>{formatNumber(mileage)} km</dd></div></dl></section><section className="surface-card detail-card"><h2>Müşteri şikayeti</h2><p className="quote-text">“Fren yaparken ses geliyor, direksiyonda titreme var.”</p><div className="note-box"><MessageSquareText size={17} aria-hidden="true" /><span>İç not: Teslimden önce müşteri aranacak.</span></div></section><section className="surface-card detail-card detail-card--wide"><h2>Müşteri onayı</h2>{!approvalSubmitted ? <p>Teklif henüz müşteri tarafından sonuçlandırılmadı.</p> : approvalOutcome === "approved" ? <div className="approval-summary approval-summary--approved"><CheckCircle2 size={20} aria-hidden="true" /><span><strong>Teklif onaylandı.</strong><small>Onaylı tutar {formatMoney(totals.totalMinor)}.</small></span></div> : <div className="approval-summary approval-summary--revision"><CircleAlert size={20} aria-hidden="true" /><span><strong>Teklif revizyon bekliyor.</strong><small>Müşteri bazı kalemleri reddetti.</small></span></div>}</section></div>;
+  return <div className="detail-grid"><section className="surface-card detail-card"><h2>Müşteri ve araç</h2><Link href="/customers/ahmet-demir" className="customer-mini"><span className="avatar">AD</span><span><strong>{customerName}</strong><small>0532 415 27 90</small></span><ChevronRight size={17} aria-hidden="true" /></Link><dl className="key-value-list"><div><dt>Araç</dt><dd>{vehicle}</dd></div><div><dt>Plaka</dt><dd>{plate}</dd></div><div><dt>Kilometre</dt><dd>{formatNumber(mileage)} km</dd></div></dl></section><section className="surface-card detail-card"><h2>Müşteri şikayeti</h2><p className="quote-text">“Fren yaparken ses geliyor, direksiyonda titreme var.”</p><div className="note-box"><MessageSquareText size={17} aria-hidden="true" /><span>İç not: Teslimden önce müşteri aranacak.</span></div></section><section className="surface-card detail-card detail-card--wide"><h2>Müşteri onayı</h2>{!approvalSubmitted ? <p>Teklif henüz müşteri tarafından sonuçlandırılmadı.</p> : approvalOutcome === "approved" ? <div className="approval-summary approval-summary--approved"><CheckCircle2 size={20} aria-hidden="true" /><span><strong>Teklif onaylandı.</strong><small>Onaylı tutar {formatMoney(totals.totalMinor)}.</small></span></div> : <div className="approval-summary approval-summary--revision"><CircleAlert size={20} aria-hidden="true" /><span><strong>Teklif revizyon bekliyor.</strong><small>Müşteri bazı kalemleri reddetti.</small></span></div>}</section></div>;
 }
 
 function InspectionTab() {
