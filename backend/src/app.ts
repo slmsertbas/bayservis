@@ -20,7 +20,7 @@ export async function createApp(config: AppConfig, database: Database): Promise<
   const app = Fastify({
     logger: { level: config.logLevel },
     requestIdHeader: "x-request-id",
-    trustProxy: false,
+    trustProxy: config.trustedProxyCidrs.length > 0 ? config.trustedProxyCidrs : false,
     logController: new LogController({
       requestIdLogLabel: "requestId",
       disableRequestLogging: true,

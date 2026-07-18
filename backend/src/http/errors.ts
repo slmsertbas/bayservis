@@ -48,6 +48,19 @@ export function registerErrorHandler(error: Error, request: FastifyRequest, repl
     return;
   }
 
+  const statusCode = "statusCode" in error && typeof error.statusCode === "number" ? error.statusCode : undefined;
+  if (statusCode && statusCode >= 400 && statusCode < 500) {
+    const payloadTooLarge = statusCode === 413;
+    void reply.code(statusCode).send({
+      error: {
+        code: payloadTooLarge ? "payload_too_large" : "validation_error",
+        message: payloadTooLarge ? "İstek gövdesi çok büyük." : "İstek verisi geçerli değil.",
+        requestId,
+      },
+    });
+    return;
+  }
+
   if ("code" in error && error.code === "23505") {
     void reply.code(409).send({ error: { code: "conflict", message: "Bu kayıt zaten mevcut.", requestId } });
     return;

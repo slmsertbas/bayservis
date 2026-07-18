@@ -67,6 +67,7 @@ PORT=3001
 DATABASE_URL=<Coolify private Postgres URL>
 DATABASE_POOL_MAX=10
 AUTH_MODE=oidc
+TRUSTED_PROXY_CIDRS=<Coolify/Traefik source CIDR or IP, comma-separated when needed>
 AUTH_ISSUER=<OIDC issuer URL>
 AUTH_AUDIENCE=<OIDC audience>
 AUTH_JWKS_URL=<OIDC JWKS URL>
@@ -77,9 +78,9 @@ APPROVAL_LINK_BASE_URL=https://<frontend-host>/approval
 LOG_LEVEL=info
 ```
 
-Set `CORS_ORIGIN=https://<frontend-host>` only when the browser calls this API directly. It can be omitted when the frontend uses a same-origin server-side proxy.
+Set `CORS_ORIGIN=https://<frontend-host>` only when the browser calls this API directly. It can be omitted when the frontend uses a same-origin server-side proxy. `TRUSTED_PROXY_CIDRS` is required in production so Fastify accepts forwarded client IPs only from the confirmed Coolify/Traefik proxy network. Use its exact IPv4 source address or Docker CIDR; broad and IPv4-mapped IPv6 ranges are rejected. Do not use `true`, a generic hop count, or a caller-provided forwarded header; confirm that port 3001 has no direct public route and that Traefik overwrites inbound forwarded headers before setting this value.
 
-All production public origins and OIDC issuer/JWKS URLs must use HTTPS. Access tokens must contain `exp` and `iat`; use the algorithm list and optional type only as specified by the chosen provider. Before exposing the API, configure an IP-based ingress limit in Coolify for `/v1/public/approvals/*` (for example, 60 requests per minute per IP). The API retains per-link and per-process global limits, but it deliberately does not pretend those replace a shared ingress policy.
+All production public origins and OIDC issuer/JWKS URLs must use HTTPS. Access tokens must contain `exp` and `iat`; use the algorithm list and optional type only as specified by the chosen provider. Public approval routes have a bounded application-level `60 requests/minute/client IP` limiter, shared across their GET, decision, and submit endpoints, plus per-link and per-process global limits. It is intentionally per-process: configure exactly one Coolify replica until a shared limiter store is introduced.
 
 Before the first service start, run the compiled migration command as a one-off or verified Coolify pre-deployment command:
 

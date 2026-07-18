@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isIP } from "node:net";
 
 const supportedJwtAlgorithms = new Set([
   "RS256", "RS384", "RS512",
@@ -6,6 +7,49 @@ const supportedJwtAlgorithms = new Set([
   "ES256", "ES384", "ES512",
   "EdDSA",
 ]);
+
+function parseTrustedProxyCidrs(value: string | undefined): string[] {
+  if (!value) return [];
+
+  return value.split(",").map((item) => item.trim()).map((item) => {
+    const parts = item.split("/");
+    const address = parts[0];
+    const prefix = parts[1];
+    const addressFamily = address ? isIP(address) : 0;
+    if (!address || parts.length > 2 || addressFamily === 0) {
+      throw new Error("TRUSTED_PROXY_CIDRS must contain literal IP addresses or CIDRs.");
+    }
+
+    if (address === "0.0.0.0" || address === "::") {
+      throw new Error("TRUSTED_PROXY_CIDRS must not include unspecified or universal proxy ranges.");
+    }
+
+    const normalizedIpv6Address = addressFamily === 6
+      ? new URL(`http://[${address}]`).hostname.slice(1, -1).toLowerCase()
+      : undefined;
+    if (normalizedIpv6Address?.startsWith("::ffff:")) {
+      throw new Error("TRUSTED_PROXY_CIDRS must not include IPv4-mapped IPv6 proxy ranges.");
+    }
+
+    if (prefix === undefined) return address;
+    if (!/^\d+$/.test(prefix)) {
+      throw new Error("TRUSTED_PROXY_CIDRS must contain literal IP addresses or CIDRs.");
+    }
+
+    const prefixLength = Number(prefix);
+    const maxPrefixLength = addressFamily === 4 ? 32 : 128;
+    if (prefixLength === 0) {
+      throw new Error("TRUSTED_PROXY_CIDRS must not include unspecified or universal proxy ranges.");
+    }
+    if (prefixLength > maxPrefixLength) {
+      throw new Error("TRUSTED_PROXY_CIDRS must contain literal IP addresses or CIDRs.");
+    }
+    if (addressFamily === 6 && prefixLength <= 96) {
+      throw new Error("TRUSTED_PROXY_CIDRS must not include broad IPv6 proxy ranges.");
+    }
+    return `${address}/${prefixLength}`;
+  });
+}
 
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
@@ -15,6 +59,7 @@ const envSchema = z.object({
   DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(50).default(10),
   CORS_ORIGIN: z.string().url().optional(),
   APPROVAL_LINK_BASE_URL: z.string().url().optional(),
+  TRUSTED_PROXY_CIDRS: z.string().trim().min(1).optional(),
   AUTH_MODE: z.enum(["development", "oidc"]).default("oidc"),
   AUTH_ISSUER: z.string().url().optional(),
   AUTH_AUDIENCE: z.string().min(1).optional(),
@@ -32,6 +77,7 @@ export interface AppConfig {
   databasePoolMax: number;
   corsOrigin: string | undefined;
   approvalLinkBaseUrl: string;
+  trustedProxyCidrs: string[];
   auth: {
     mode: "development" | "oidc";
     issuer: string | undefined;
@@ -47,6 +93,7 @@ export function loadConfig(input: NodeJS.ProcessEnv = process.env): AppConfig {
   const env = envSchema.parse(input);
   const approvalLinkBaseUrl = env.APPROVAL_LINK_BASE_URL?.replace(/\/$/, "") ?? "http://localhost:3000/approval";
   const authAlgorithms = env.AUTH_JWT_ALGORITHMS.split(",").map((algorithm) => algorithm.trim()).filter(Boolean);
+  const trustedProxyCidrs = parseTrustedProxyCidrs(env.TRUSTED_PROXY_CIDRS);
 
   if (env.NODE_ENV === "production" && env.AUTH_MODE !== "oidc") {
     throw new Error("AUTH_MODE=oidc is required when NODE_ENV=production.");
@@ -60,6 +107,10 @@ export function loadConfig(input: NodeJS.ProcessEnv = process.env): AppConfig {
 
   if (env.NODE_ENV === "production" && !env.APPROVAL_LINK_BASE_URL) {
     throw new Error("APPROVAL_LINK_BASE_URL is required when NODE_ENV=production.");
+  }
+
+  if (env.NODE_ENV === "production" && trustedProxyCidrs.length === 0) {
+    throw new Error("TRUSTED_PROXY_CIDRS is required when NODE_ENV=production.");
   }
 
   if (env.NODE_ENV === "production" && new URL(approvalLinkBaseUrl).protocol !== "https:") {
@@ -99,6 +150,7 @@ export function loadConfig(input: NodeJS.ProcessEnv = process.env): AppConfig {
     databasePoolMax: env.DATABASE_POOL_MAX,
     corsOrigin: env.CORS_ORIGIN,
     approvalLinkBaseUrl,
+    trustedProxyCidrs,
     auth: {
       mode: env.AUTH_MODE,
       issuer: env.AUTH_ISSUER,

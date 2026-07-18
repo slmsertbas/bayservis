@@ -13,10 +13,12 @@ const productionEnvironment = {
   AUTH_JWKS_URL: "https://issuer.example.com/.well-known/jwks.json",
   AUTH_JWT_ALGORITHMS: "RS256",
   APPROVAL_LINK_BASE_URL: "https://app.example.com/approval",
+  TRUSTED_PROXY_CIDRS: "172.18.0.0/16",
 } as NodeJS.ProcessEnv;
 
 test("production config requires secure OIDC and approval URLs", () => {
-  assert.doesNotThrow(() => loadConfig(productionEnvironment));
+  const config = loadConfig(productionEnvironment);
+  assert.deepEqual(config.trustedProxyCidrs, ["172.18.0.0/16"]);
   assert.throws(
     () => loadConfig({ ...productionEnvironment, AUTH_JWKS_URL: "http://issuer.example.com/jwks" }),
     /AUTH_ISSUER and AUTH_JWKS_URL must use HTTPS/,
@@ -28,6 +30,30 @@ test("production config requires secure OIDC and approval URLs", () => {
   assert.throws(
     () => loadConfig({ ...productionEnvironment, CORS_ORIGIN: "http://app.example.com" }),
     /CORS_ORIGIN must be an HTTPS origin/,
+  );
+  assert.throws(
+    () => loadConfig({ ...productionEnvironment, TRUSTED_PROXY_CIDRS: undefined }),
+    /TRUSTED_PROXY_CIDRS is required/,
+  );
+  assert.throws(
+    () => loadConfig({ ...productionEnvironment, TRUSTED_PROXY_CIDRS: "not-an-ip" }),
+    /TRUSTED_PROXY_CIDRS must contain literal IP addresses or CIDRs/,
+  );
+  assert.throws(
+    () => loadConfig({ ...productionEnvironment, TRUSTED_PROXY_CIDRS: "0.0.0.0/0" }),
+    /TRUSTED_PROXY_CIDRS must not include unspecified or universal proxy ranges/,
+  );
+  assert.throws(
+    () => loadConfig({ ...productionEnvironment, TRUSTED_PROXY_CIDRS: "::/0" }),
+    /TRUSTED_PROXY_CIDRS must not include unspecified or universal proxy ranges/,
+  );
+  assert.throws(
+    () => loadConfig({ ...productionEnvironment, TRUSTED_PROXY_CIDRS: "::ffff:0:0/96" }),
+    /TRUSTED_PROXY_CIDRS must not include IPv4-mapped IPv6 proxy ranges/,
+  );
+  assert.throws(
+    () => loadConfig({ ...productionEnvironment, TRUSTED_PROXY_CIDRS: "fd00::/64" }),
+    /TRUSTED_PROXY_CIDRS must not include broad IPv6 proxy ranges/,
   );
 });
 

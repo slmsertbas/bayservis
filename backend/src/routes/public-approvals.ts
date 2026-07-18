@@ -1,11 +1,12 @@
 import { randomUUID } from "node:crypto";
 import type { PoolClient } from "pg";
-import type { FastifyInstance, FastifyReply } from "fastify";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { conflict, notFound, tooManyRequests } from "../http/errors.js";
 import { withTransaction } from "../db/pool.js";
 import { publicTokenDigest } from "./helpers.js";
 import type { ApiDependencies } from "../types/api.js";
+import { PublicApprovalRateLimiter } from "./public-approval-rate-limit.js";
 
 const tokenParams = z.object({ token: z.string().regex(/^[A-Za-z0-9_-]{32,128}$/) });
 const decisionInput = z.object({
@@ -53,16 +54,6 @@ interface ApprovalLineRow {
   parts_minor: number;
   decision: "undecided" | "approved" | "declined";
 }
-
-interface ApprovalRateLimitEntry {
-  count: number;
-  resetAt: number;
-}
-
-const approvalRateLimitWindowMs = 60_000;
-const approvalRateLimitMax = 30;
-const approvalRateLimitCapacity = 10_000;
-const approvalGlobalRateLimitMax = 1_200;
 
 const approvalSelect = `
   SELECT approval_links.id, approval_links.shop_id, approval_links.quote_version_id,
@@ -165,37 +156,19 @@ function setApprovalResponseHeaders(reply: FastifyReply): void {
 }
 
 export async function registerPublicApprovalRoutes(app: FastifyInstance, dependencies: ApiDependencies): Promise<void> {
-  const rateLimits = new Map<string, ApprovalRateLimitEntry>();
-  let globalRateLimit: ApprovalRateLimitEntry = { count: 0, resetAt: 0 };
-  const checkRateLimit = (token: string) => {
-    const now = Date.now();
-    if (globalRateLimit.resetAt <= now) {
-      globalRateLimit = { count: 0, resetAt: now + approvalRateLimitWindowMs };
-    }
-    if (globalRateLimit.count >= approvalGlobalRateLimitMax) {
-      tooManyRequests(Math.max(1, Math.ceil((globalRateLimit.resetAt - now) / 1_000)));
-    }
-    globalRateLimit.count += 1;
-    const key = publicTokenDigest(token);
-    const existing = rateLimits.get(key);
-    if (!existing || existing.resetAt <= now) {
-      if (rateLimits.size >= approvalRateLimitCapacity) {
-        const oldestKey = rateLimits.keys().next().value;
-        if (oldestKey) rateLimits.delete(oldestKey);
-      }
-      rateLimits.set(key, { count: 1, resetAt: now + approvalRateLimitWindowMs });
-      return;
-    }
-    if (existing.count >= approvalRateLimitMax) {
-      tooManyRequests(Math.max(1, Math.ceil((existing.resetAt - now) / 1_000)));
-    }
-    existing.count += 1;
+  const rateLimiter = new PublicApprovalRateLimiter();
+  const enforceLimit = (result: ReturnType<PublicApprovalRateLimiter["consumeClientIp"]>) => {
+    if (!result.allowed) tooManyRequests(result.retryAfterSeconds);
   };
-
-  app.get("/v1/public/approvals/:token", async (request, reply) => {
-    const { token } = tokenParams.parse(request.params);
-    checkRateLimit(token);
+  const enforceClientIpLimit = async (request: FastifyRequest, reply: FastifyReply) => {
     setApprovalResponseHeaders(reply);
+    enforceLimit(rateLimiter.consumeClientIp(request.ip));
+  };
+  const enforceTokenLimit = (token: string) => enforceLimit(rateLimiter.consumeApprovalToken(token));
+
+  app.get("/v1/public/approvals/:token", { onRequest: enforceClientIpLimit }, async (request, reply) => {
+    const { token } = tokenParams.parse(request.params);
+    enforceTokenLimit(token);
     const response = await withTransaction(dependencies.database, async (client) => {
       const approval = await approvalForToken(client, token, true);
       await client.query("UPDATE quote_approval_links SET viewed_at = COALESCE(viewed_at, NOW()) WHERE id = $1", [approval.id]);
@@ -205,10 +178,9 @@ export async function registerPublicApprovalRoutes(app: FastifyInstance, depende
     return { data: response };
   });
 
-  app.put("/v1/public/approvals/:token/decisions", async (request, reply) => {
+  app.put("/v1/public/approvals/:token/decisions", { onRequest: enforceClientIpLimit }, async (request, reply) => {
     const { token } = tokenParams.parse(request.params);
-    checkRateLimit(token);
-    setApprovalResponseHeaders(reply);
+    enforceTokenLimit(token);
     const input = decisionInput.parse(request.body);
     const response = await withTransaction(dependencies.database, async (client) => {
       const approval = await approvalForToken(client, token, true);
@@ -234,10 +206,9 @@ export async function registerPublicApprovalRoutes(app: FastifyInstance, depende
     return { data: response };
   });
 
-  app.post("/v1/public/approvals/:token/submit", async (request, reply) => {
+  app.post("/v1/public/approvals/:token/submit", { onRequest: enforceClientIpLimit }, async (request, reply) => {
     const { token } = tokenParams.parse(request.params);
-    checkRateLimit(token);
-    setApprovalResponseHeaders(reply);
+    enforceTokenLimit(token);
     const response = await withTransaction(dependencies.database, async (client) => {
       const approval = await approvalForToken(client, token, true);
       if (approval.submitted_at || approval.version_status !== "sent") {
