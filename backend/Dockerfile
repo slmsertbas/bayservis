@@ -14,6 +14,7 @@ RUN npm run build
 FROM node:22-alpine AS runtime
 ENV NODE_ENV=production
 WORKDIR /app
+RUN apk add --no-cache curl
 RUN addgroup --system bayservis && adduser --system --ingroup bayservis bayservis
 COPY --from=dependencies --chown=bayservis:bayservis /app/node_modules ./node_modules
 COPY --from=build --chown=bayservis:bayservis /app/package.json ./package.json
