@@ -118,6 +118,35 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); box-sha
 .input-with-suffix span { position: absolute; top: 50%; right: 11px; color: var(--muted); font-size: 12px; transform: translateY(-50%); }
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .form-grid .field:has(textarea) { grid-column: 1 / -1; }
+.loading-state { padding: 26px; border: 1px dashed var(--border-strong); border-radius: 9px; color: var(--muted); background: var(--surface); }
+.form-error, .form-success { padding: 10px 12px; border-radius: 7px; font-size: 12.5px; line-height: 1.45; }
+.form-error { color: var(--danger); background: var(--danger-soft); }
+.form-success { color: var(--positive); background: var(--positive-soft); }
+.share-link { padding: 10px 12px; border-radius: 7px; color: var(--accent-strong); background: var(--accent-soft); font-size: 12px; line-height: 1.5; }
+.share-link a { text-decoration: underline; }
+.live-quote-builder { display: grid; grid-template-columns: minmax(0, 1.8fr) repeat(3, minmax(100px, 1fr)) auto; align-items: end; gap: 10px; padding: 18px 20px; border-bottom: 1px solid var(--border); background: var(--background-secondary); }
+.live-quote-list { display: grid; gap: 12px; padding: 20px; }
+.live-quote-card { overflow: hidden; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.live-quote-card .surface-card__header { padding: 15px 16px; }
+.live-quote-card h3, .payment-capture h3 { font-size: 14px; }
+.live-quote-card .proposal-groups { padding: 0 16px; }
+.payment-capture { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--border); }
+.payment-capture .live-quote-builder { grid-template-columns: 1fr 1fr auto; padding: 14px 0 0; background: transparent; border-bottom: 0; }
+.dashboard-empty-copy { display: grid; gap: 10px; padding: 22px 20px; color: var(--muted); }
+.dashboard-empty-copy strong { color: var(--text); }
+.dashboard-empty-copy .button { width: max-content; }
+.hero-trust { display: inline-flex; align-items: center; gap: 6px; margin-top: 15px !important; color: var(--faint) !important; font-size: 12px !important; }
+.hero-trust svg { color: var(--positive); }
+.turkey-section { max-width: 1180px; margin: 0 auto; padding: 88px 24px; border-top: 1px solid var(--border); }
+.turkey-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 34px; }
+.turkey-grid article { display: grid; gap: 7px; min-height: 130px; padding: 18px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); }
+.turkey-grid strong { color: var(--accent-strong); font-size: 15px; }
+.turkey-grid span { color: var(--muted); font-size: 12.5px; line-height: 1.55; }
+.auth-page { display: grid; min-height: 100vh; place-items: center; padding: 24px; background: var(--background); }
+.auth-card { display: grid; width: min(100%, 440px); gap: 16px; padding: 32px; }
+.auth-card h1 { font-size: 27px; line-height: 1.2; }
+.auth-card > p:not(.eyebrow):not(.form-error) { color: var(--muted); line-height: 1.6; }
+.auth-card .back-link { justify-content: center; margin-top: 3px; }
 
 /* Marketing */
 .marketing-page, .pricing-page { overflow: hidden; background: var(--background); }
@@ -611,12 +640,19 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); box-sha
   .hero-work-order__notice svg { width: 13px; height: 13px; }
   .hero-product-preview > .status-badge { right: 10px; min-height: 20px; padding: 3px 6px; font-size: 9.5px; }
   .benefit-section, .workflow-section, .faq-section { padding: 58px 20px; }
+  .turkey-section { padding: 58px 20px; }
+  .turkey-grid { grid-template-columns: repeat(2, 1fr); gap: 9px; margin-top: 25px; }
+  .turkey-grid article { min-height: 0; padding: 14px; }
   .marketing-page > .benefit-section { padding-top: 26px; }
   .section-heading h2 { font-size: 26px; }
   .benefit-grid, .workflow-list { grid-template-columns: 1fr; gap: 23px; }
   .workflow-list li:not(:last-child)::after { top: auto; right: auto; bottom: -15px; left: 3px; width: 1px; height: 18px; }
   .marketing-band { display: grid; gap: 18px; margin-inline: 20px; padding: 26px 22px; }
   .marketing-band h2 { font-size: 22px; }
+  .live-quote-builder, .payment-capture .live-quote-builder { grid-template-columns: 1fr 1fr; padding: 15px 16px; }
+  .live-quote-builder .button { grid-column: 1 / -1; }
+  .auth-page { padding: 14px; }
+  .auth-card { padding: 24px 19px; }
   .faq-section { grid-template-columns: 1fr; gap: 26px; }
   .dark-cta { margin: 0 20px 48px; padding: 34px 24px; }
   .dark-cta h2 { font-size: 26px; }

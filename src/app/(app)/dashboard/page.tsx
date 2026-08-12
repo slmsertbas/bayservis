@@ -1,7 +1,7 @@
-import { DashboardPage } from "@/components/dashboard-calendar";
+import { LiveDashboardPage } from "@/components/live-dashboard";
 
 export const metadata = { title: "Genel Bakış" };
 
 export default function DashboardRoute() {
-  return <DashboardPage />;
+  return <LiveDashboardPage />;
 }

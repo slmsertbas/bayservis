@@ -7,7 +7,7 @@ export default function NotFound() {
       <BayServisLogo href="/" />
       <p className="eyebrow">Kayıt bulunamadı</p>
       <h1>Bu sayfaya ulaşamadık.</h1>
-      <p>İstenen kayıt demo verilerinde yer almıyor veya bağlantı güncel değil.</p>
+      <p>İstenen canlı kayıt bulunamadı veya bağlantı güncel değil.</p>
       <Link href="/dashboard" className="button button--primary">Genel bakışa dön</Link>
     </main>
   );

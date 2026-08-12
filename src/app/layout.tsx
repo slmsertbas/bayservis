@@ -15,6 +15,7 @@ export const metadata: Metadata = {
     template: "%s | BayServis",
   },
   description: "Oto servis operasyonlarını tek yerden yönetin.",
+  keywords: ["oto servis yazılımı", "iş emri", "müşteri onayı", "KDV", "Türkiye"],
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

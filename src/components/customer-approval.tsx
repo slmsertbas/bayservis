@@ -77,7 +77,7 @@ export function CustomerApprovalPage() {
   );
 }
 
-export function RemoteCustomerApprovalPage({ initialApproval, token, apiBaseUrl }: { initialApproval: PublicApproval; token: string; apiBaseUrl: string }) {
+export function RemoteCustomerApprovalPage({ initialApproval, token }: { initialApproval: PublicApproval; token: string }) {
   const [approval, setApproval] = useState(initialApproval);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -85,7 +85,7 @@ export function RemoteCustomerApprovalPage({ initialApproval, token, apiBaseUrl 
   const undecided = approval.quote.items.some((item) => item.decision === "undecided");
   const phoneHref = approval.service.phone ? `tel:${approval.service.phone.replace(/[^+\d]/g, "")}` : null;
   const taxPercent = approval.quote.taxRateBps / 100;
-  const requestUrl = `${apiBaseUrl.replace(/\/$/, "")}/v1/public/approvals/${encodeURIComponent(token)}`;
+  const requestUrl = `/api/public-approvals/${encodeURIComponent(token)}`;
 
   const updateDecision = (lineItemId: string, decision: Exclude<PublicDecision, "undecided">) => {
     startTransition(async () => {
