@@ -1,7 +1,7 @@
-import { CalendarPage } from "@/components/dashboard-calendar";
+import { LiveCalendarPage } from "@/components/live-support-pages";
 
 export const metadata = { title: "Takvim" };
 
 export default function CalendarRoute() {
-  return <CalendarPage />;
+  return <LiveCalendarPage />;
 }

@@ -7,14 +7,14 @@ A SaaS platform for auto service shops (oto servis) to manage their entire workf
 
 ## Status
 
-The repository contains two independently deployable MVP services:
+The repository contains two independently deployable initial-release services:
 
-- `./` - Next.js frontend using typed in-memory demo data for the approved interaction design.
+- `./` - Next.js frontend with a same-origin API bridge, OIDC Authorization Code + PKCE login, and Turkish production UI.
 - `backend/` - Fastify and PostgreSQL operational API with tenant scoping, OIDC-ready staff authorization, migrations, approvals, invoicing, and payments.
 
-The frontend is not yet connected to the production API because its OIDC provider and deployed API origin must be configured first. It does not expose database credentials or bypass authorization with client-side checks.
+The operational app routes use the API bridge for live Dashboard, Takvim, İş Emirleri, Kontrol, Teklif, Müşteri Onayı, Fatura, Ödeme, Müşteri, and Ayarlar data. The bridge fails closed when the API origin, shop ID, or staff session is not configured; it does not expose database credentials or bypass authorization with client-side checks.
 
-After the Coolify API receives a public HTTPS origin, set `BAYSERVIS_API_URL=https://<api-host>` in Vercel. This server-side frontend variable enables real opaque customer approval links at `/approval/<token>`; configure the API's `CORS_ORIGIN` to the frontend origin for the decision actions in that page.
+For a Coolify deployment, configure the root Dockerfile as the web service (port 3000) and `backend/Dockerfile` as the API service (port 3001). Set `BAYSERVIS_API_URL=https://<api-host>` and `BAYSERVIS_SHOP_ID=<uuid>` on the web service. Set the API's `APPROVAL_LINK_BASE_URL=https://<web-host>/approval`; the web service proxies both staff API calls and public approval actions same-origin, so `CORS_ORIGIN` is only needed if the API is also exposed to another browser client.
 
 ## Development
 
@@ -42,9 +42,11 @@ npm test
 ## Implemented routes
 
 - `/`, `/pricing`, `/onboarding`
-- `/dashboard`, `/calendar`, `/work-orders`, `/work-orders/1048`
-- `/customers`, `/customers/ahmet-demir`, `/invoices`, `/settings`
-- `/technician/work-orders/1048`, `/approval/1048`
+- `/login`, `/dashboard`, `/calendar`, `/work-orders`, `/work-orders/<uuid>`
+- `/customers`, `/customers/<uuid>`, `/invoices`, `/settings`
+- `/technician/work-orders/<uuid>`, `/approval/<opaque-token>`
+
+The old fixture components remain in the repository as archived interaction references for later cleanup; they are not used by the operational routes above.
 
 ## Product scope (from the design brief)
 
@@ -77,5 +79,5 @@ Treat this as **visual and flow direction**, not application runtime. The implem
 - TypeScript and React 19
 - Tailwind CSS v4 for the base stylesheet pipeline, with focused product CSS
 - `next/font` Inter typography and Lucide icons
-- Typed in-memory fixtures plus a small React context for cross-route demo state
+- Server-side API bridge with HttpOnly OIDC session cookies and typed live API clients
 - Fastify 5, PostgreSQL 16, and Zod for the deployable API

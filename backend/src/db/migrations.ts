@@ -356,4 +356,72 @@ export const migrations: readonly Migration[] = [
       CREATE INDEX IF NOT EXISTS activity_events_shop_entity_idx ON activity_events (shop_id, entity_type, entity_id, occurred_at DESC);
     `,
   },
+  {
+    id: "002_operational_foundations",
+    sql: `
+      CREATE TABLE IF NOT EXISTS media_assets (
+        id UUID PRIMARY KEY,
+        shop_id UUID NOT NULL REFERENCES shops(id) ON DELETE CASCADE,
+        work_order_id UUID NOT NULL,
+        inspection_session_id UUID,
+        inspection_item_id UUID,
+        storage_provider TEXT NOT NULL DEFAULT 'object_storage' CHECK (storage_provider IN ('object_storage', 'provider')),
+        storage_key TEXT NOT NULL,
+        original_filename TEXT NOT NULL,
+        content_type TEXT NOT NULL,
+        byte_size BIGINT NOT NULL CHECK (byte_size > 0 AND byte_size <= 25000000),
+        checksum_sha256 TEXT,
+        uploaded_by_membership_id UUID,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        UNIQUE (shop_id, id),
+        FOREIGN KEY (shop_id, work_order_id) REFERENCES work_orders(shop_id, id) ON DELETE CASCADE,
+        FOREIGN KEY (shop_id, inspection_session_id) REFERENCES inspection_sessions(shop_id, id) ON DELETE CASCADE,
+        FOREIGN KEY (shop_id, inspection_item_id) REFERENCES inspection_items(shop_id, id) ON DELETE CASCADE,
+        FOREIGN KEY (shop_id, uploaded_by_membership_id) REFERENCES shop_memberships(shop_id, id) ON DELETE SET NULL,
+        CHECK (inspection_item_id IS NULL OR inspection_session_id IS NOT NULL)
+      );
+
+      CREATE TABLE IF NOT EXISTS notification_outbox (
+        id UUID PRIMARY KEY,
+        shop_id UUID NOT NULL REFERENCES shops(id) ON DELETE CASCADE,
+        channel TEXT NOT NULL CHECK (channel IN ('email', 'sms', 'whatsapp')),
+        recipient TEXT NOT NULL,
+        template_key TEXT NOT NULL,
+        payload JSONB NOT NULL DEFAULT '{}'::jsonb,
+        status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'processing', 'sent', 'failed', 'cancelled')),
+        attempts INTEGER NOT NULL DEFAULT 0 CHECK (attempts >= 0),
+        available_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        sent_at TIMESTAMPTZ,
+        last_error TEXT,
+        idempotency_key TEXT NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        UNIQUE (shop_id, id),
+        UNIQUE (shop_id, idempotency_key)
+      );
+
+      CREATE TABLE IF NOT EXISTS e_document_records (
+        id UUID PRIMARY KEY,
+        shop_id UUID NOT NULL REFERENCES shops(id) ON DELETE CASCADE,
+        invoice_id UUID NOT NULL,
+        document_type TEXT NOT NULL CHECK (document_type IN ('e_invoice', 'e_archive')),
+        provider TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'submitted', 'issued', 'failed', 'cancelled')),
+        provider_document_id TEXT,
+        request_payload JSONB,
+        response_payload JSONB,
+        failure_reason TEXT,
+        issued_at TIMESTAMPTZ,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        UNIQUE (shop_id, id),
+        UNIQUE (shop_id, invoice_id, document_type),
+        FOREIGN KEY (shop_id, invoice_id) REFERENCES invoices(shop_id, id) ON DELETE RESTRICT
+      );
+
+      CREATE INDEX IF NOT EXISTS media_assets_shop_work_order_idx ON media_assets (shop_id, work_order_id, created_at DESC);
+      CREATE INDEX IF NOT EXISTS notification_outbox_due_idx ON notification_outbox (shop_id, status, available_at);
+      CREATE INDEX IF NOT EXISTS e_document_records_shop_status_idx ON e_document_records (shop_id, status, created_at DESC);
+    `,
+  },
 ];

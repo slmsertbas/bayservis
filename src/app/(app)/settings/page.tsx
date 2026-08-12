@@ -1,7 +1,7 @@
-import { SettingsPage } from "@/components/customer-pages";
+import { LiveSettingsPage } from "@/components/live-support-pages";
 
 export const metadata = { title: "Ayarlar" };
 
 export default function SettingsRoute() {
-  return <SettingsPage />;
+  return <LiveSettingsPage />;
 }

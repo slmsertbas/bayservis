@@ -1,7 +1,7 @@
-import { CustomersPage } from "@/components/customer-pages";
+import { LiveCustomersPage } from "@/components/live-support-pages";
 
 export const metadata = { title: "Müşteriler" };
 
 export default function CustomersRoute() {
-  return <CustomersPage />;
+  return <LiveCustomersPage />;
 }

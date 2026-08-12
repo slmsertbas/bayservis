@@ -26,9 +26,9 @@ import { usePathname } from "next/navigation";
 const mainNavigation = [
   { href: "/dashboard", label: "Genel Bakış", icon: LayoutDashboard },
   { href: "/calendar", label: "Takvim", icon: CalendarDays },
-  { href: "/work-orders", label: "İş Emirleri", icon: ClipboardList, count: "1" },
+  { href: "/work-orders", label: "İş Emirleri", icon: ClipboardList },
   { href: "/customers", label: "Müşteriler", icon: UsersRound },
-  { href: "/invoices", label: "Faturalar", icon: FileText, count: "2" },
+  { href: "/invoices", label: "Faturalar", icon: FileText },
 ];
 
 const secondaryNavigation = [
@@ -51,7 +51,6 @@ function Navigation({ collapsed, onNavigate, onHelp }: { collapsed: boolean; onN
             <Link key={item.href} href={item.href} className={`shell-nav__item ${active ? "is-active" : ""}`} aria-current={active ? "page" : undefined} aria-label={item.label} title={item.label} data-tooltip={item.label} onClick={onNavigate}>
               <Icon size={18} aria-hidden="true" />
               {!collapsed && <span>{item.label}</span>}
-              {!collapsed && item.count && <b>{item.count}</b>}
             </Link>
           );
         })}
@@ -79,12 +78,23 @@ function Navigation({ collapsed, onNavigate, onHelp }: { collapsed: boolean; onN
 export function AppShell({ children }: { children: React.ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [session, setSession] = useState<{ authenticated: boolean; configured: boolean } | null>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLElement>(null);
   const { notify } = useDemo();
   const closeDrawer = useCallback(() => {
     setDrawerOpen(false);
     window.setTimeout(() => menuButtonRef.current?.focus(), 0);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/auth/session", { cache: "no-store" }).then((response) => response.json()).then((value: { authenticated: boolean; configured: boolean }) => {
+      if (active) setSession(value);
+    }).catch(() => {
+      if (active) setSession({ authenticated: false, configured: false });
+    });
+    return () => { active = false; };
   }, []);
 
   useEffect(() => {
@@ -149,10 +159,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {collapsed ? <PanelLeftOpen size={18} aria-hidden="true" /> : <PanelLeftClose size={18} aria-hidden="true" />}
           </button>
         </div>
-        <Navigation collapsed={collapsed} onHelp={() => notify("Yardım merkezi bu MVP kapsamı dışında.", "info")} />
+        <Navigation collapsed={collapsed} onHelp={() => notify("Yardım merkezi hazırlık aşamasında.", "info")} />
         <div className="sidebar-account">
-          <span className="avatar">EY</span>
-          {!collapsed && <span><strong>Emre Yılmaz</strong><small>Yönetici</small></span>}
+          <span className="avatar">{session?.authenticated ? "BS" : "?"}</span>
+          {!collapsed && <span><strong>{session?.authenticated ? "Servis hesabı" : "Giriş gerekli"}</strong><small>{session?.authenticated ? "Oturum açık" : "API yapılandırılmalı"}</small></span>}
         </div>
       </aside>
 
@@ -165,7 +175,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Search size={17} aria-hidden="true" />
             <input type="search" aria-label="Genel arama" placeholder="Müşteri, araç, plaka veya iş emri ara..." />
           </form>
-          <Button compact className="new-order-button" aria-label="Yeni iş emri oluştur" title="Yeni iş emri oluştur" onClick={() => notify("Yeni iş emri oluşturma bu MVP'de örnek akışla sınırlıdır.", "info")}><Plus size={17} aria-hidden="true" /><span>Yeni İş Emri</span></Button>
+          <Button compact className="new-order-button" aria-label="Yeni iş emri oluştur" title="Yeni iş emri oluştur" onClick={() => notify("Yeni İş Emri oluşturma formu ilk canlı akışın sonraki adımıdır.", "info")}><Plus size={17} aria-hidden="true" /><span>Yeni İş Emri</span></Button>
         </header>
         <main id="main-content" className="app-main">{children}</main>
       </div>
@@ -178,8 +188,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <BayServisLogo href="/dashboard" onClick={closeDrawer} />
               <button type="button" className="icon-button icon-button--quiet" data-drawer-close onClick={closeDrawer} aria-label="Menüyü kapat" autoFocus><X size={20} aria-hidden="true" /></button>
             </div>
-            <Navigation collapsed={false} onNavigate={closeDrawer} onHelp={() => notify("Yardım merkezi bu MVP kapsamı dışında.", "info")} />
-            <div className="sidebar-account"><span className="avatar">EY</span><span><strong>Emre Yılmaz</strong><small>Yönetici</small></span></div>
+            <Navigation collapsed={false} onNavigate={closeDrawer} onHelp={() => notify("Yardım merkezi hazırlık aşamasında.", "info")} />
+            <div className="sidebar-account"><span className="avatar">{session?.authenticated ? "BS" : "?"}</span><span><strong>{session?.authenticated ? "Servis hesabı" : "Giriş gerekli"}</strong><small>{session?.authenticated ? "Oturum açık" : "API yapılandırılmalı"}</small></span></div>
           </aside>
         </div>
       )}

@@ -29,7 +29,35 @@ interface SessionRow {
   id: string;
   work_order_id: string;
   technician_membership_id: string;
+  summary_note: string | null;
   completed_at: Date | null;
+}
+
+interface InspectionItemRow {
+  id: string;
+  title: string;
+  detail: string | null;
+  result: "normal" | "attention" | "urgent";
+  note: string | null;
+  sort_order: number;
+}
+
+function serializeInspectionSession(session: SessionRow, items: InspectionItemRow[]) {
+  return {
+    id: session.id,
+    workOrderId: session.work_order_id,
+    technicianMembershipId: session.technician_membership_id,
+    summaryNote: session.summary_note,
+    completedAt: session.completed_at,
+    items: items.map((item) => ({
+      id: item.id,
+      title: item.title,
+      detail: item.detail,
+      result: item.result,
+      note: item.note,
+      sortOrder: item.sort_order,
+    })),
+  };
 }
 
 async function ensureInspectionAccess(
@@ -53,6 +81,35 @@ async function ensureInspectionAccess(
 }
 
 export async function registerInspectionRoutes(app: FastifyInstance, dependencies: ApiDependencies): Promise<void> {
+  app.get("/v1/shops/:shopId/work-orders/:workOrderId/inspection-sessions", async (request) => {
+    const params = z.object({ workOrderId: z.string().uuid() }).parse(request.params);
+    const shopId = shopIdFrom(request);
+    const actor = await dependencies.requireActor(request, shopId, operationsRoles);
+    const sessionResult = await dependencies.database.pool.query<SessionRow>(
+      `SELECT inspection_sessions.id, inspection_sessions.work_order_id,
+        inspection_sessions.technician_membership_id, inspection_sessions.summary_note,
+        inspection_sessions.completed_at
+       FROM inspection_sessions
+       INNER JOIN work_orders ON work_orders.id = inspection_sessions.work_order_id AND work_orders.shop_id = inspection_sessions.shop_id
+       WHERE inspection_sessions.shop_id = $1
+         AND inspection_sessions.work_order_id = $2
+         AND ($3::BOOLEAN = FALSE OR inspection_sessions.technician_membership_id = $4)
+       ORDER BY inspection_sessions.created_at DESC
+       LIMIT 1`,
+      [shopId, params.workOrderId, actor.role === "technician", actor.membershipId],
+    );
+    const session = sessionResult.rows[0];
+    if (!session) return { data: null };
+    const items = await dependencies.database.pool.query<InspectionItemRow>(
+      `SELECT id, title, detail, result, note, sort_order
+       FROM inspection_items
+       WHERE shop_id = $1 AND inspection_session_id = $2
+       ORDER BY sort_order ASC, created_at ASC`,
+      [shopId, session.id],
+    );
+    return { data: serializeInspectionSession(session, items.rows) };
+  });
+
   app.post("/v1/shops/:shopId/work-orders/:workOrderId/inspection-sessions", async (request, reply) => {
     const params = z.object({ workOrderId: z.string().uuid() }).parse(request.params);
     const shopId = shopIdFrom(request);

@@ -2,7 +2,7 @@
 
 The BayServis API is a separate Fastify and PostgreSQL service for the operational MVP. It owns tenant-scoped customers, vehicles, appointments, work orders, inspections, quote approval links, invoices, and payments.
 
-The Next.js frontend remains a typed-demo frontend until an OIDC provider and the deployed API base URL are configured. The public approval API is ready for that integration, but it is not silently wired to the demo approval route.
+The Next.js frontend uses a same-origin server-side bridge and OIDC Authorization Code + PKCE. Until its OIDC provider, API origin, shop ID, and database are configured, live pages fail closed with a configuration state rather than showing fixture records.
 
 ## Local development
 
@@ -52,7 +52,7 @@ Record the resulting `shopId` securely. It is required in staff API paths.
 Configure this as a Dockerfile application using:
 
 - Repository: `https://github.com/slmsertbas/bayservis.git`
-- Branch: `main`
+- Branch: the reviewed release branch merged to `main`
 - Base directory / build context: `backend`
 - Dockerfile: `Dockerfile`
 - Internal port: `3001`
